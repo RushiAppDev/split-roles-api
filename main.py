@@ -14,30 +14,21 @@ async def split_roles(req: Request):
     try:
         body = await req.json()
         values = []
-
         for record in body.get("values", []):
             record_id = record["recordId"]
-            raw = record.get("data", {}).get("accessRolesRaw", "")
-
-            # Split on comma and strip whitespace
+            raw = record.get("data", {}).get("text", "")   # ✅ was "accessRolesRaw"
             roles = [r.strip() for r in raw.split(",") if r.strip()]
-
             values.append({
                 "recordId": record_id,
                 "data": {
-                    "accessRoles": roles
+                    "roles": roles                          # ✅ was "accessRoles"
                 },
                 "errors": [],
                 "warnings": []
             })
-
         return JSONResponse(content={"values": values}, status_code=200)
-
     except Exception as e:
-        return JSONResponse(
-            content={"error": str(e)},
-            status_code=500
-        )
+        return JSONResponse(content={"error": str(e)}, status_code=500)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
